@@ -8,8 +8,8 @@ Follow these steps to set up the project on your local machine.
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/Aanand2204/Generative-Timetable-using-Genetic-Algorithm.git
-cd Generative-Timetable-using-Genetic-Algorithm
+git clone https://github.com/RoshanMundekar/Intelligent-Timetable-Generator-with-Genetic-Algorithm
+cd Intelligent-Timetable-Generator-with-Genetic-Algorithm
 ```
 
 ### 2. Prerequisites
