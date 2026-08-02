@@ -1,0 +1,118 @@
+{% extends "layout.html" %}
+
+{% block title %}TimetableGen — AI-Powered College Scheduling{% endblock %}
+
+{% block breadcrumb %}
+<span class="text-slate-400">Home</span>
+{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-brand-900 to-slate-900 px-8 py-20 mb-12 text-center">
+    <!-- Background glows -->
+    <div class="absolute top-0 left-1/4 w-96 h-96 bg-brand-600/30 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 right-1/4 w-64 h-64 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-white/80 text-xs font-semibold mb-6 backdrop-blur-sm">
+            <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
+            Powered by Genetic Algorithm AI
+        </div>
+
+        <h1 class="font-display text-4xl lg:text-5xl xl:text-6xl font-extrabold text-white leading-tight mb-6">
+            The Smarter Way to<br>
+            <span class="bg-gradient-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">Schedule Your College</span>
+        </h1>
+
+        <p class="text-slate-300 text-lg lg:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
+            Automate conflict-free timetables for any institution — universities, colleges, coaching institutes — in seconds with AI-powered optimization.
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            {% if session.get('school_id') %}
+            <a href="{{ url_for('main.dashboard') }}" class="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-500 text-white font-semibold px-8 py-3.5 rounded-xl transition-all shadow-lg shadow-brand-900/50 hover:shadow-brand-600/40 hover:-translate-y-0.5">
+                <i class="fas fa-th-large"></i> Go to Dashboard
+            </a>
+            {% else %}
+            <a href="{{ url_for('auth.login') }}" class="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-500 text-white font-semibold px-8 py-3.5 rounded-xl transition-all shadow-lg shadow-brand-900/50 hover:shadow-brand-600/40 hover:-translate-y-0.5">
+                Get Started Free <i class="fas fa-arrow-right"></i>
+            </a>
+            <a href="{{ url_for('auth.register') }}" class="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold px-8 py-3.5 rounded-xl transition-all backdrop-blur-sm">
+                <i class="fas fa-university"></i> Register Institution
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- STATS BAR -->
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
+    {% for stat in [
+        ('fas fa-university', '500+', 'Institutions Ready', 'text-brand-500'),
+        ('fas fa-users', '50,000+', 'Students Served', 'text-emerald-500'),
+        ('fas fa-clock', '< 10s', 'Generation Speed', 'text-amber-500'),
+        ('fas fa-shield-alt', '100%', 'Conflict-Free', 'text-purple-500'),
+    ] %}
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex items-center gap-4 shadow-sm hover:shadow-md transition-shadow">
+        <div class="w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center flex-shrink-0">
+            <i class="{{ stat[0] }} {{ stat[3] }}"></i>
+        </div>
+        <div>
+            <p class="font-display font-bold text-xl text-slate-800 dark:text-white leading-tight">{{ stat[1] }}</p>
+            <p class="text-slate-500 dark:text-slate-400 text-xs">{{ stat[2] }}</p>
+        </div>
+    </div>
+    {% endfor %}
+</section>
+
+<!-- FEATURES -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+    <div class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-7 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+        <div class="w-12 h-12 bg-brand-50 dark:bg-brand-900/30 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+            <i class="fas fa-bolt text-brand-600 text-xl"></i>
+        </div>
+        <h3 class="font-display font-bold text-lg text-slate-800 dark:text-white mb-2">Instant Generation</h3>
+        <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">Our genetic algorithm finds the optimal conflict-free schedule for your institution in under 10 seconds — not hours of manual work.</p>
+    </div>
+
+    <div class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-7 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+        <div class="w-12 h-12 bg-emerald-50 dark:bg-emerald-900/30 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+            <i class="fas fa-check-circle text-emerald-600 text-xl"></i>
+        </div>
+        <h3 class="font-display font-bold text-lg text-slate-800 dark:text-white mb-2">Zero Conflicts</h3>
+        <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">Automatically prevents teacher double-bookings, room conflicts, and back-to-back overloads with intelligent constraint checking.</p>
+    </div>
+
+    <div class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-7 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+        <div class="w-12 h-12 bg-amber-50 dark:bg-amber-900/30 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+            <i class="fas fa-sliders-h text-amber-600 text-xl"></i>
+        </div>
+        <h3 class="font-display font-bold text-lg text-slate-800 dark:text-white mb-2">Fully Configurable</h3>
+        <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">Customize break timings, lecture durations, subject priorities, and daily lecture limits to match any institution's requirements.</p>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 shadow-sm">
+    <h2 class="font-display font-bold text-2xl text-slate-800 dark:text-white text-center mb-8">How It Works</h2>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        {% for step in [
+            ('1', 'fas fa-university', 'Register Institution', 'Add your school, configure daily hours, lecture durations and breaks.'),
+            ('2', 'fas fa-user-tie', 'Add Staff & Curriculum', 'Register teachers, define classes, assign subjects with credit hours.'),
+            ('3', 'fas fa-magic', 'Run AI Generator', 'Set subject priorities and launch the genetic algorithm scheduler.'),
+            ('4', 'fas fa-calendar-check', 'Get Your Timetable', 'Review, edit manually if needed, then print or share with students.'),
+        ] %}
+        <div class="flex flex-col items-center text-center">
+            <div class="relative mb-4">
+                <div class="w-14 h-14 bg-brand-600 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-600/30">
+                    <i class="{{ step[1] }} text-white text-xl"></i>
+                </div>
+                <span class="absolute -top-2 -right-2 w-6 h-6 bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold rounded-full flex items-center justify-center">{{ step[0] }}</span>
+            </div>
+            <h4 class="font-display font-bold text-sm text-slate-800 dark:text-white mb-1">{{ step[2] }}</h4>
+            <p class="text-slate-500 dark:text-slate-400 text-xs leading-relaxed">{{ step[3] }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

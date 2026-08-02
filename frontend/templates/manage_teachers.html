@@ -1,0 +1,124 @@
+{% extends "layout.html" %}
+{% block title %}Staff Directory — TimetableGen{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('main.dashboard') }}" class="hover:text-slate-700 dark:hover:text-white transition-colors">Dashboard</a>
+<i class="fas fa-chevron-right text-xs text-slate-400"></i>
+<span class="text-slate-700 dark:text-slate-200 font-medium">Teachers</span>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div>
+        <h1 class="font-display font-extrabold text-2xl lg:text-3xl text-slate-800 dark:text-white">Staff Directory</h1>
+        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">{{ teachers|length }} staff member{% if teachers|length != 1 %}s{% endif %} registered</p>
+    </div>
+    <button onclick="document.getElementById('add-teacher-form').scrollIntoView({behavior:'smooth'})"
+        class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-2.5 rounded-xl transition-all shadow-lg shadow-brand-600/30 hover:-translate-y-0.5 text-sm flex-shrink-0">
+        <i class="fas fa-plus"></i> Add New Teacher
+    </button>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+    <!-- Teacher Table (span 2) -->
+    <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+            <i class="fas fa-users text-brand-500"></i>
+            <h2 class="font-display font-bold text-slate-800 dark:text-white text-base">Active Staff</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-slate-50 dark:bg-slate-800/50">
+                        <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Teacher</th>
+                        <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ID</th>
+                        <th class="text-right px-6 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    {% for teacher in teachers %}
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 flex items-center justify-center font-bold text-sm flex-shrink-0">
+                                    {{ teacher.teacher_name[0] | upper }}
+                                </div>
+                                <span class="font-medium text-slate-800 dark:text-white">{{ teacher.teacher_name }}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-mono font-medium">#{{ teacher.teacher_id }}</span>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <a href="{{ url_for('management.manage_teachers', edit_id=teacher.teacher_id) }}"
+                                    class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-brand-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors" title="Edit">
+                                    <i class="fas fa-edit text-xs"></i>
+                                </a>
+                                <form action="{{ url_for('management.manage_teachers') }}" method="POST" class="inline"
+                                    onsubmit="return confirm('Deleting this teacher will also remove their assigned subjects. Proceed?')">
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="teacher_id" value="{{ teacher.teacher_id }}">
+                                    <button type="submit" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-rose-300 hover:text-rose-500 dark:hover:text-rose-400 transition-colors" title="Delete">
+                                        <i class="fas fa-trash-alt text-xs"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="px-6 py-16 text-center">
+                            <i class="fas fa-user-slash text-4xl text-slate-300 dark:text-slate-600 mb-3 block"></i>
+                            <p class="text-slate-500 dark:text-slate-400 text-sm">No teachers added yet.</p>
+                            <p class="text-slate-400 dark:text-slate-500 text-xs mt-1">Use the form to add your first staff member.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add/Edit Form -->
+    <div id="add-teacher-form" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+            <i class="{{ 'fas fa-user-edit text-amber-500' if edit_teacher else 'fas fa-user-plus text-emerald-500' }}"></i>
+            <h2 class="font-display font-bold text-slate-800 dark:text-white text-base">
+                {{ 'Edit Teacher' if edit_teacher else 'Add New Teacher' }}
+            </h2>
+        </div>
+        <div class="p-6">
+            <form action="{{ url_for('management.manage_teachers') }}" method="POST" class="space-y-4">
+                {% if edit_teacher %}
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="teacher_id" value="{{ edit_teacher.teacher_id }}">
+                {% else %}
+                <input type="hidden" name="action" value="add">
+                {% endif %}
+
+                <div>
+                    <label for="teacher_name" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Full Name</label>
+                    <input type="text" id="teacher_name" name="teacher_name" required placeholder="e.g. Dr. John Smith"
+                        value="{{ edit_teacher.teacher_name if edit_teacher else '' }}"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                </div>
+
+                <button type="submit"
+                    class="w-full flex items-center justify-center gap-2 {% if edit_teacher %}bg-amber-500 hover:bg-amber-600{% else %}bg-brand-600 hover:bg-brand-700{% endif %} text-white font-semibold py-3 rounded-xl transition-all shadow-sm text-sm">
+                    <i class="fas {{ 'fa-save' if edit_teacher else 'fa-user-plus' }}"></i>
+                    {{ 'Save Changes' if edit_teacher else 'Add Staff Member' }}
+                </button>
+
+                {% if edit_teacher %}
+                <a href="{{ url_for('management.manage_teachers') }}"
+                    class="w-full flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-medium py-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition text-sm">
+                    Cancel Edit
+                </a>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

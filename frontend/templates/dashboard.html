@@ -1,0 +1,111 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard — {{ session['school_name'] }} — TimetableGen{% endblock %}
+
+{% block breadcrumb %}
+<a href="/" class="hover:text-slate-700 dark:hover:text-white transition-colors">Home</a>
+<i class="fas fa-chevron-right text-xs text-slate-400"></i>
+<span class="text-slate-700 dark:text-slate-200 font-medium">Dashboard</span>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+        <h1 class="font-display font-extrabold text-2xl lg:text-3xl text-slate-800 dark:text-white">School Dashboard</h1>
+        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Managing schedules for <span class="font-semibold text-brand-600 dark:text-brand-400">{{ session['school_name'] }}</span></p>
+    </div>
+    <a href="{{ url_for('generation.generate_setup') }}" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-2.5 rounded-xl transition-all shadow-lg shadow-brand-600/30 hover:-translate-y-0.5 text-sm flex-shrink-0">
+        <i class="fas fa-magic"></i> Generate New Schedule
+    </a>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-10">
+    <!-- Active Classes -->
+    <div class="relative overflow-hidden bg-gradient-to-br from-brand-600 to-brand-700 rounded-2xl p-6 text-white shadow-xl shadow-brand-600/20">
+        <div class="absolute -right-4 -top-4 w-24 h-24 bg-white/10 rounded-full"></div>
+        <div class="absolute -right-2 -bottom-6 w-16 h-16 bg-white/10 rounded-full"></div>
+        <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center mb-4">
+            <i class="fas fa-graduation-cap"></i>
+        </div>
+        <p class="text-brand-200 text-xs font-semibold uppercase tracking-wider mb-1">Active Classes</p>
+        <p class="font-display font-extrabold text-4xl">{{ class_count }}</p>
+    </div>
+
+    <!-- Staff Members -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-md transition-shadow">
+        <div class="w-10 h-10 bg-emerald-50 dark:bg-emerald-900/30 rounded-xl flex items-center justify-center mb-4">
+            <i class="fas fa-user-check text-emerald-600"></i>
+        </div>
+        <p class="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">Staff Members</p>
+        <p class="font-display font-extrabold text-4xl text-slate-800 dark:text-white">{{ staff_count }}</p>
+    </div>
+
+    <!-- Saved Timetables -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-md transition-shadow">
+        <div class="w-10 h-10 bg-amber-50 dark:bg-amber-900/30 rounded-xl flex items-center justify-center mb-4">
+            <i class="fas fa-calendar-check text-amber-600"></i>
+        </div>
+        <p class="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">Saved Timetables</p>
+        <p class="font-display font-extrabold text-4xl text-slate-800 dark:text-white">{{ timetable_count }}</p>
+    </div>
+</div>
+
+<!-- Management Functions -->
+<h2 class="font-display font-bold text-lg text-slate-800 dark:text-white mb-4">Management</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-10">
+
+    <a href="{{ url_for('management.manage_teachers') }}" class="group flex items-center gap-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 no-underline">
+        <div class="w-14 h-14 bg-slate-50 dark:bg-slate-800 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0 group-hover:scale-110 transition-transform">👨‍🏫</div>
+        <div class="flex-1 min-w-0">
+            <h3 class="font-display font-bold text-slate-800 dark:text-white text-base">Staff Directory</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-sm truncate">Add, edit, and manage teacher records.</p>
+        </div>
+        <i class="fas fa-chevron-right text-slate-300 dark:text-slate-600 group-hover:text-brand-500 transition-colors flex-shrink-0"></i>
+    </a>
+
+    <a href="{{ url_for('management.manage_subjects') }}" class="group flex items-center gap-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 no-underline">
+        <div class="w-14 h-14 bg-slate-50 dark:bg-slate-800 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0 group-hover:scale-110 transition-transform">📚</div>
+        <div class="flex-1 min-w-0">
+            <h3 class="font-display font-bold text-slate-800 dark:text-white text-base">Curriculum & Classes</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-sm truncate">Define courses, subjects, and assign credits.</p>
+        </div>
+        <i class="fas fa-chevron-right text-slate-300 dark:text-slate-600 group-hover:text-brand-500 transition-colors flex-shrink-0"></i>
+    </a>
+
+    <a href="{{ url_for('management.manage_timings') }}" class="group flex items-center gap-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 no-underline">
+        <div class="w-14 h-14 bg-slate-50 dark:bg-slate-800 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0 group-hover:scale-110 transition-transform">⏰</div>
+        <div class="flex-1 min-w-0">
+            <h3 class="font-display font-bold text-slate-800 dark:text-white text-base">Time Configuration</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-sm truncate">Set school hours, durations, and breaks.</p>
+        </div>
+        <i class="fas fa-chevron-right text-slate-300 dark:text-slate-600 group-hover:text-brand-500 transition-colors flex-shrink-0"></i>
+    </a>
+
+    <a href="{{ url_for('generation.generate_setup') }}" class="group flex items-center gap-5 bg-brand-50 dark:bg-brand-900/20 rounded-2xl border-2 border-dashed border-brand-300 dark:border-brand-700 p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 no-underline">
+        <div class="w-14 h-14 bg-brand-600 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0 group-hover:scale-110 transition-transform shadow-lg shadow-brand-600/30">🪄</div>
+        <div class="flex-1 min-w-0">
+            <h3 class="font-display font-bold text-brand-700 dark:text-brand-400 text-base">AI Generator</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-sm truncate">Run the genetic algorithm to create a new schedule.</p>
+        </div>
+        <i class="fas fa-chevron-right text-brand-400 group-hover:text-brand-600 transition-colors flex-shrink-0"></i>
+    </a>
+</div>
+
+<!-- Danger Zone -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-rose-200 dark:border-rose-900/50 p-6 shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h3 class="font-display font-bold text-rose-600 dark:text-rose-400 text-base mb-1">Danger Zone</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-sm">Permanently remove all school data, staff, subjects, and timetables.</p>
+        </div>
+        <button
+            onclick="if(confirm('⚠️ This will permanently delete your account and ALL data. This cannot be undone. Continue?')) { document.getElementById('delete-account-form').submit(); }"
+            class="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2.5 rounded-xl transition-all text-sm flex-shrink-0">
+            <i class="fas fa-trash-alt"></i> Delete Account
+        </button>
+    </div>
+</div>
+
+<form id="delete-account-form" action="{{ url_for('auth.delete_account') }}" method="POST" class="hidden"></form>
+{% endblock %}

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TimetableGen — Intelligent Scheduling{% endblock %}</title>
+    <meta name="description" content="AI-powered timetable generator for colleges and institutions. Conflict-free scheduling using genetic algorithms.">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50:  '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    },
+                    animation: {
+                        'slide-in': 'slideIn 0.3s ease-out',
+                        'fade-in': 'fadeIn 0.4s ease-out',
+                    },
+                    keyframes: {
+                        slideIn: { '0%': { transform: 'translateX(-10px)', opacity: 0 }, '100%': { transform: 'translateX(0)', opacity: 1 } },
+                        fadeIn:  { '0%': { opacity: 0, transform: 'translateY(-8px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Print styles only from custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .sidebar-link { transition: all 0.15s ease; }
+        .sidebar-link:hover, .sidebar-link.active {
+            background: rgba(99, 102, 241, 0.15);
+            color: #fff;
+        }
+        .sidebar-link.active { border-left: 3px solid #6366f1; }
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        /* Flash alert animation */
+        .flash-alert { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity:0; transform: translateY(-8px); } to { opacity:1; transform: translateY(0); } }
+    </style>
+
+    {% block head %}{% endblock %}
+</head>
+
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+    <!-- Mobile Overlay -->
+    <div id="mobileOverlay" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden" onclick="closeSidebar()"></div>
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside id="sidebar" class="fixed top-0 left-0 h-full w-64 bg-slate-900 dark:bg-slate-950 border-r border-slate-800 flex flex-col z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+
+        <!-- Logo -->
+        <a href="/" class="flex items-center gap-3 px-6 py-5 border-b border-slate-800 group">
+            <div class="w-9 h-9 bg-brand-600 rounded-xl flex items-center justify-center shadow-lg group-hover:bg-brand-500 transition-colors">
+                <i class="fas fa-calendar-alt text-white text-sm"></i>
+            </div>
+            <div>
+                <p class="font-display font-bold text-white text-sm leading-tight">TimetableGen</p>
+                <p class="text-slate-500 text-xs">AI Scheduler</p>
+            </div>
+        </a>
+
+        <!-- Nav -->
+        <nav class="flex-1 px-3 py-4 overflow-y-auto space-y-1">
+
+            <!-- Public -->
+            <p class="text-xs font-semibold text-slate-600 uppercase tracking-widest px-3 mb-2 mt-1">General</p>
+            <a href="/" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 text-sm font-medium">
+                <i class="fas fa-home w-4 text-center"></i> <span>Home</span>
+            </a>
+            <a href="{{ url_for('timetable_view.view_timetable') }}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 text-sm font-medium">
+                <i class="fas fa-table w-4 text-center"></i> <span>Student Access</span>
+            </a>
+
+            {% if session.get('school_id') %}
+            <!-- Management -->
+            <p class="text-xs font-semibold text-slate-600 uppercase tracking-widest px-3 mb-2 mt-5">Management</p>
+            <a href="{{ url_for('main.dashboard') }}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 text-sm font-medium">
+                <i class="fas fa-th-large w-4 text-center"></i> <span>Dashboard</span>
+            </a>
+            <a href="{{ url_for('management.manage_teachers') }}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 text-sm font-medium">
+                <i class="fas fa-user-tie w-4 text-center"></i> <span>Staff Directory</span>
+            </a>
+            <a href="{{ url_for('management.manage_subjects') }}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 text-sm font-medium">
+                <i class="fas fa-book w-4 text-center"></i> <span>Curriculum</span>
+            </a>
+            <a href="{{ url_for('management.manage_timings') }}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 text-sm font-medium">
+                <i class="fas fa-clock w-4 text-center"></i> <span>Timings</span>
+            </a>
+
+            <!-- Actions -->
+            <p class="text-xs font-semibold text-slate-600 uppercase tracking-widest px-3 mb-2 mt-5">Actions</p>
+            <a href="{{ url_for('generation.generate_setup') }}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 text-sm font-medium">
+                <i class="fas fa-magic w-4 text-center"></i> <span>Generate Schedule</span>
+            </a>
+            {% endif %}
+        </nav>
+
+        <!-- Bottom -->
+        <div class="px-3 py-4 border-t border-slate-800 space-y-1">
+            {% if session.get('school_id') %}
+            <div class="flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-800/60 mb-2">
+                <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white text-xs font-bold">
+                    {{ session['school_name'][0] | upper }}
+                </div>
+                <div class="min-w-0">
+                    <p class="text-white text-xs font-semibold truncate">{{ session['school_name'] }}</p>
+                    <p class="text-slate-500 text-xs">Administrator</p>
+                </div>
+            </div>
+            <a href="{{ url_for('auth.logout') }}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-rose-400 text-sm font-medium hover:bg-rose-500/10">
+                <i class="fas fa-sign-out-alt w-4 text-center"></i> <span>Logout</span>
+            </a>
+            {% else %}
+            <a href="{{ url_for('auth.login') }}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 text-sm font-medium">
+                <i class="fas fa-sign-in-alt w-4 text-center"></i> <span>Login</span>
+            </a>
+            <a href="{{ url_for('auth.register') }}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 text-sm font-medium">
+                <i class="fas fa-university w-4 text-center"></i> <span>Register School</span>
+            </a>
+            {% endif %}
+        </div>
+    </aside>
+
+    <!-- ========== MAIN WRAPPER ========== -->
+    <div class="lg:ml-64 flex flex-col min-h-screen">
+
+        <!-- TOP BAR -->
+        <header class="sticky top-0 z-20 h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 lg:px-8">
+            <!-- Mobile menu + Breadcrumb -->
+            <div class="flex items-center gap-3">
+                <button id="mobileMenuBtn" onclick="openSidebar()" class="lg:hidden w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
+                    <i class="fas fa-bars text-sm"></i>
+                </button>
+                <nav class="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1.5 flex-wrap">
+                    {% block breadcrumb %}{% endblock %}
+                </nav>
+            </div>
+
+            <!-- Right controls -->
+            <div class="flex items-center gap-2">
+                <button id="themeToggle" title="Toggle theme" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                    <i id="themeIcon" class="fas fa-moon text-sm"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="px-4 lg:px-8 pt-4 space-y-2">
+            {% for category, message in messages %}
+            <div class="flash-alert flex items-start gap-3 p-4 rounded-xl border text-sm font-medium
+                {% if category == 'success' %} bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300
+                {% elif category == 'error' %} bg-rose-50 dark:bg-rose-900/20 border-rose-200 dark:border-rose-700 text-rose-800 dark:text-rose-300
+                {% elif category == 'warning' %} bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-300
+                {% else %} bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-700 text-blue-800 dark:text-blue-300
+                {% endif %}">
+                <i class="fas
+                    {% if category == 'success' %}fa-check-circle text-emerald-500
+                    {% elif category == 'error' %}fa-exclamation-circle text-rose-500
+                    {% elif category == 'warning' %}fa-exclamation-triangle text-amber-500
+                    {% else %}fa-info-circle text-blue-500{% endif %} mt-0.5 flex-shrink-0"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- PAGE CONTENT -->
+        <main class="flex-1 px-4 lg:px-8 py-8 max-w-screen-2xl">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="px-8 py-6 border-t border-slate-200 dark:border-slate-800 text-center text-slate-400 text-xs">
+            <p>&copy; 2026 TimetableGen &mdash; Intelligent AI Scheduling for Educational Institutions</p>
+        </footer>
+    </div>
+
+    <!-- ========== SCRIPTS ========== -->
+    <script>
+        // Theme Management
+        const html = document.documentElement;
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        applyTheme(savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const current = html.classList.contains('dark') ? 'dark' : 'light';
+            const next = current === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            localStorage.setItem('theme', next);
+        });
+
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                html.classList.add('dark');
+                themeIcon.className = 'fas fa-sun text-sm';
+            } else {
+                html.classList.remove('dark');
+                themeIcon.className = 'fas fa-moon text-sm';
+            }
+        }
+
+        // Active Nav Link
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            const href = link.getAttribute('href');
+            if (href && href !== '/' && currentPath.startsWith(href)) {
+                link.classList.add('active');
+            } else if (href === '/' && currentPath === '/') {
+                link.classList.add('active');
+            }
+        });
+
+        // Mobile sidebar
+        function openSidebar() {
+            document.getElementById('sidebar').classList.remove('-translate-x-full');
+            document.getElementById('mobileOverlay').classList.remove('hidden');
+        }
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('mobileOverlay').classList.add('hidden');
+        }
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

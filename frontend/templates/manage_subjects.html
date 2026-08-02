@@ -1,0 +1,212 @@
+{% extends "layout.html" %}
+{% block title %}Curriculum & Classes — TimetableGen{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('main.dashboard') }}" class="hover:text-slate-700 dark:hover:text-white transition-colors">Dashboard</a>
+<i class="fas fa-chevron-right text-xs text-slate-400"></i>
+<span class="text-slate-700 dark:text-slate-200 font-medium">Subjects & Classes</span>
+{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="font-display font-extrabold text-2xl lg:text-3xl text-slate-800 dark:text-white">Curriculum & Classes</h1>
+    <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Manage class groups and assign subjects with teachers and credit hours.</p>
+</div>
+
+<!-- Top Row: Classes + Subject Form -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 items-start">
+
+    <!-- Classes Manager -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+            <i class="fas fa-users-rectangle text-brand-500"></i>
+            <h2 class="font-display font-bold text-slate-800 dark:text-white text-base">Manage Classes</h2>
+        </div>
+        <div class="p-5">
+            <form action="{{ url_for('management.manage_subjects') }}" method="POST" class="flex gap-2 mb-4">
+                {% if edit_class %}
+                <input type="hidden" name="action" value="update_class">
+                <input type="hidden" name="class_id" value="{{ edit_class.class_id }}">
+                {% else %}
+                <input type="hidden" name="action" value="add_class">
+                {% endif %}
+                <input type="text" name="class_name" required placeholder="e.g. BTECH CS-A Sem 1"
+                    value="{{ edit_class.class_name if edit_class else '' }}"
+                    class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                <button type="submit" class="px-4 py-2.5 {% if edit_class %}bg-amber-500 hover:bg-amber-600{% else %}bg-brand-600 hover:bg-brand-700{% endif %} text-white font-semibold rounded-xl text-sm transition flex-shrink-0">
+                    {{ 'Update' if edit_class else 'Add' }}
+                </button>
+                {% if edit_class %}
+                <a href="{{ url_for('management.manage_subjects') }}" class="px-4 py-2.5 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-medium rounded-xl text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition flex-shrink-0">Cancel</a>
+                {% endif %}
+            </form>
+
+            <div class="space-y-1.5 max-h-72 overflow-y-auto">
+                {% for cls in classes %}
+                <div class="flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition group">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-8 h-8 bg-brand-100 dark:bg-brand-900/40 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-users text-brand-600 dark:text-brand-400 text-xs"></i>
+                        </div>
+                        <span class="font-medium text-slate-800 dark:text-white text-sm truncate">{{ cls.class_name }}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <a href="{{ url_for('management.manage_subjects', edit_class_id=cls.class_id) }}"
+                            class="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-brand-600 hover:border-brand-300 transition">
+                            <i class="fas fa-edit text-xs"></i>
+                        </a>
+                        <form action="{{ url_for('management.manage_subjects') }}" method="POST" class="inline"
+                            onsubmit="return confirm('Deleting this class will also remove all its subjects. Continue?')">
+                            <input type="hidden" name="action" value="delete_class">
+                            <input type="hidden" name="class_id" value="{{ cls.class_id }}">
+                            <button type="submit" class="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-rose-500 hover:border-rose-300 transition">
+                                <i class="fas fa-trash-alt text-xs"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-8 text-slate-400 dark:text-slate-600 text-sm">No classes yet. Add one above.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject Form -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+            <i class="{{ 'fas fa-pencil-alt text-amber-500' if edit_subject else 'fas fa-book-open text-emerald-500' }}"></i>
+            <h2 class="font-display font-bold text-slate-800 dark:text-white text-base">
+                {{ 'Edit Subject' if edit_subject else 'Add New Subject' }}
+            </h2>
+        </div>
+        <div class="p-5">
+            <form action="{{ url_for('management.manage_subjects') }}" method="POST" class="space-y-4">
+                {% if edit_subject %}
+                <input type="hidden" name="action" value="update_subject">
+                <input type="hidden" name="subject_id" value="{{ edit_subject.subject_id }}">
+                {% else %}
+                <input type="hidden" name="action" value="add_subject">
+                {% endif %}
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">Subject Name</label>
+                    <input type="text" name="subject_name" required placeholder="e.g. Advanced Mathematics"
+                        value="{{ edit_subject.subject_name if edit_subject else '' }}"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">Class</label>
+                        <select name="class_id" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                            <option value="">Select class</option>
+                            {% for cls in classes %}
+                            <option value="{{ cls.class_id }}" {{ 'selected' if edit_subject and edit_subject.class_id==cls.class_id else '' }}>{{ cls.class_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">Teacher</label>
+                        <select name="teacher_id" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                            <option value="">Select teacher</option>
+                            {% for t in teachers %}
+                            <option value="{{ t.teacher_id }}" {{ 'selected' if edit_subject and edit_subject.teacher_id==t.teacher_id else '' }}>{{ t.teacher_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">Semester</label>
+                        <input type="number" name="semester" min="1" required placeholder="1"
+                            value="{{ edit_subject.semester if edit_subject else '1' }}"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">Credits (Lectures/wk)</label>
+                        <input type="number" name="credits" min="1" required placeholder="4"
+                            value="{{ edit_subject.credits if edit_subject else '4' }}"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                    </div>
+                </div>
+
+                <div class="flex gap-2 pt-1">
+                    <button type="submit"
+                        class="flex-1 flex items-center justify-center gap-2 {% if edit_subject %}bg-amber-500 hover:bg-amber-600{% else %}bg-emerald-600 hover:bg-emerald-700{% endif %} text-white font-semibold py-2.5 rounded-xl transition text-sm shadow-sm">
+                        <i class="fas {{ 'fa-save' if edit_subject else 'fa-plus' }}"></i>
+                        {{ 'Update Subject' if edit_subject else 'Save Subject' }}
+                    </button>
+                    {% if edit_subject %}
+                    <a href="{{ url_for('management.manage_subjects') }}"
+                        class="px-4 flex items-center justify-center border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-medium rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition text-sm">
+                        Cancel
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Curriculum Overview Table -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+        <i class="fas fa-list text-slate-500"></i>
+        <h2 class="font-display font-bold text-slate-800 dark:text-white text-base">Curriculum Overview</h2>
+        <span class="ml-auto text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-semibold px-2.5 py-1 rounded-full">{{ subjects|length }} subjects</span>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/50">
+                    <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Subject</th>
+                    <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Class</th>
+                    <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Teacher</th>
+                    <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Sem</th>
+                    <th class="text-left px-6 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Credits</th>
+                    <th class="text-right px-6 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                {% for s in subjects %}
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <td class="px-6 py-3.5 font-semibold text-brand-600 dark:text-brand-400">{{ s.subject_name }}</td>
+                    <td class="px-6 py-3.5">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-medium">{{ s.class_name }}</span>
+                    </td>
+                    <td class="px-6 py-3.5 text-slate-600 dark:text-slate-400">
+                        <div class="flex items-center gap-2">
+                            <div class="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-600 dark:text-slate-300">{{ s.teacher_name[0] | upper }}</div>
+                            {{ s.teacher_name }}
+                        </div>
+                    </td>
+                    <td class="px-6 py-3.5 text-slate-600 dark:text-slate-400">{{ s.semester }}</td>
+                    <td class="px-6 py-3.5">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-xs font-bold">{{ s.credits }}</span>
+                    </td>
+                    <td class="px-6 py-3.5 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <a href="{{ url_for('management.manage_subjects', edit_subject_id=s.subject_id) }}"
+                                class="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-brand-600 hover:border-brand-300 transition">
+                                <i class="fas fa-edit text-xs"></i>
+                            </a>
+                            <form action="{{ url_for('management.manage_subjects') }}" method="POST" class="inline">
+                                <input type="hidden" name="action" value="delete_subject">
+                                <input type="hidden" name="subject_id" value="{{ s.subject_id }}">
+                                <button type="submit" class="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-rose-500 hover:border-rose-300 transition">
+                                    <i class="fas fa-trash-alt text-xs"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="px-6 py-16 text-center text-slate-500 dark:text-slate-400 text-sm">No subjects assigned yet. Use the form above to get started.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

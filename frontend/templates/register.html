@@ -1,0 +1,103 @@
+{% extends "layout.html" %}
+{% block title %}Register Institution — TimetableGen{% endblock %}
+
+{% block breadcrumb %}
+<a href="/" class="hover:text-slate-700 dark:hover:text-white transition-colors">Home</a>
+<i class="fas fa-chevron-right text-xs text-slate-400"></i>
+<span class="text-slate-700 dark:text-slate-200 font-medium">Register</span>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="text-center mb-8">
+        <div class="inline-flex w-14 h-14 bg-brand-600 rounded-2xl items-center justify-center mb-4 shadow-lg shadow-brand-600/30">
+            <i class="fas fa-university text-white text-xl"></i>
+        </div>
+        <h1 class="font-display font-extrabold text-3xl text-slate-800 dark:text-white mb-2">Register Your Institution</h1>
+        <p class="text-slate-500 dark:text-slate-400 text-sm">Set up your school and start generating AI-powered schedules in minutes.</p>
+    </div>
+
+    <form action="{{ url_for('auth.register') }}" method="POST" class="space-y-6">
+
+        <!-- Card 1: School Info -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <h2 class="font-display font-bold text-base text-slate-800 dark:text-white flex items-center gap-2 mb-5">
+                <span class="w-7 h-7 bg-brand-600 text-white rounded-lg flex items-center justify-center text-xs font-bold">1</span>
+                School Information
+            </h2>
+
+            <div class="space-y-4">
+                <div>
+                    <label for="school_name" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Institution Name</label>
+                    <input type="text" id="school_name" name="school_name" required placeholder="e.g. Delhi Technical University"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="username" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Admin Username</label>
+                        <input type="text" id="username" name="username" required placeholder="e.g. dtu_admin"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                    </div>
+                    <div>
+                        <label for="password" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Admin Password</label>
+                        <input type="password" id="password" name="password" required placeholder="••••••••"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Schedule Setup -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <h2 class="font-display font-bold text-base text-slate-800 dark:text-white flex items-center gap-2 mb-1">
+                <span class="w-7 h-7 bg-emerald-600 text-white rounded-lg flex items-center justify-center text-xs font-bold">2</span>
+                Initial Schedule Setup
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-5 ml-9">You can change these anytime from your dashboard.</p>
+
+            <div class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="start_time" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Start Time</label>
+                        <input type="time" id="start_time" name="start_time" required value="08:00"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                    </div>
+                    <div>
+                        <label for="lecture_duration" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Lecture Duration (min)</label>
+                        <input type="number" id="lecture_duration" name="lecture_duration" required min="15" value="60"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="num_lectures" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Lectures / Day</label>
+                        <input type="number" id="num_lectures" name="num_lectures" required min="1" value="6"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                    </div>
+                    <div>
+                        <label for="break_after" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Break After Lecture #</label>
+                        <input type="number" id="break_after" name="break_after" required min="0" value="3"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                    </div>
+                    <div>
+                        <label for="break_duration" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Break Duration (min)</label>
+                        <input type="number" id="break_duration" name="break_duration" required min="0" value="30"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit"
+            class="w-full flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold py-4 rounded-xl transition-all shadow-lg shadow-brand-600/30 hover:shadow-brand-600/50 hover:-translate-y-0.5 text-base">
+            <i class="fas fa-check-circle"></i> Create Institution Account
+        </button>
+
+        <p class="text-center text-slate-500 dark:text-slate-400 text-sm">
+            Already registered?
+            <a href="{{ url_for('auth.login') }}" class="text-brand-600 dark:text-brand-400 font-semibold hover:underline">Sign in here</a>
+        </p>
+    </form>
+</div>
+{% endblock %}

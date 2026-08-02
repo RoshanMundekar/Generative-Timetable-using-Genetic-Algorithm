@@ -1,0 +1,79 @@
+/*
+ * TimetableGen — style.css
+ * All layout/component styles are now handled by Tailwind CSS CDN.
+ * This file contains ONLY print media queries and any custom overrides.
+ */
+
+/* ============ PRINT STYLES ============ */
+@media print {
+    .sidebar,
+    #sidebar,
+    header,
+    nav,
+    footer,
+    button,
+    .btn,
+    #mobileOverlay,
+    #themeToggle {
+        display: none !important;
+    }
+
+    .lg\:ml-64 {
+        margin-left: 0 !important;
+    }
+
+    .px-4,
+    .px-8,
+    .lg\:px-8 {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+    }
+
+    .py-8 {
+        padding-top: 0.5rem !important;
+        padding-bottom: 0 !important;
+    }
+
+    .rounded-2xl,
+    .rounded-3xl {
+        border-radius: 0 !important;
+    }
+
+    table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+    }
+
+    th,
+    td {
+        border: 1px solid #ccc !important;
+        color: #000 !important;
+        background: #fff !important;
+        padding: 4px 8px !important;
+    }
+
+    .shadow-sm,
+    .shadow-xl,
+    .shadow-lg {
+        box-shadow: none !important;
+    }
+}
+
+/* ============ SCROLLBAR ============ */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}

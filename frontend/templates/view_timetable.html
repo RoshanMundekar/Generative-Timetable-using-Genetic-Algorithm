@@ -1,0 +1,260 @@
+{% extends "layout.html" %}
+{% block title %}Student Timetable Access — TimetableGen{% endblock %}
+
+{% block breadcrumb %}
+<a href="/" class="hover:text-slate-700 dark:hover:text-white transition-colors">Home</a>
+<i class="fas fa-chevron-right text-xs text-slate-400"></i>
+<span class="text-slate-700 dark:text-slate-200 font-medium">Student Access</span>
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<div class="text-center mb-8">
+    <div class="inline-flex w-14 h-14 bg-brand-600 rounded-2xl items-center justify-center mb-4 shadow-lg shadow-brand-600/30">
+        <i class="fas fa-calendar-alt text-white text-xl"></i>
+    </div>
+    <h1 class="font-display font-extrabold text-2xl lg:text-3xl text-slate-800 dark:text-white">View Your Timetable</h1>
+    <p class="text-slate-500 dark:text-slate-400 text-sm mt-2">Select your institution, class, and semester to view the latest schedule.</p>
+</div>
+
+<!-- Filter Form -->
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 mb-8">
+        <form id="viewTimetableForm" class="space-y-4">
+            <div>
+                <label for="username" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">Institution</label>
+                <select id="username" name="username" required
+                    class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                    <option value="">Select your institution...</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label for="class_name" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">Class</label>
+                    <select id="class_name" name="class_name" required disabled
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition disabled:opacity-50">
+                        <option value="">Choose class...</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="semester" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">Semester</label>
+                    <select id="semester" name="semester" required disabled
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition disabled:opacity-50">
+                        <option value="">Choose semester...</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" id="findBtn" disabled
+                class="w-full flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3.5 rounded-xl transition-all shadow-lg shadow-brand-600/30 hover:-translate-y-0.5 text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
+                <i class="fas fa-search"></i> Find My Timetable
+            </button>
+        </form>
+    </div>
+
+    <!-- Error State -->
+    <div id="errorState" class="hidden bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 rounded-2xl p-6 text-center mb-6">
+        <i class="fas fa-exclamation-circle text-rose-500 text-2xl mb-2 block"></i>
+        <p id="errorMessage" class="text-rose-700 dark:text-rose-300 font-semibold text-sm"></p>
+    </div>
+</div>
+
+<!-- Timetable Result -->
+<div id="timetableContainer" class="hidden">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+        <h2 id="resultTitle" class="font-display font-bold text-xl text-slate-800 dark:text-white"></h2>
+        <button onclick="window.print()"
+            class="inline-flex items-center gap-2 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-medium px-4 py-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition text-sm flex-shrink-0">
+            <i class="fas fa-print"></i> Print
+        </button>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-sm min-w-[600px]">
+                <thead>
+                    <tr class="bg-slate-50 dark:bg-slate-800/70">
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200 dark:border-slate-700 w-20">Time</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200 dark:border-slate-700">Mon</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200 dark:border-slate-700">Tue</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200 dark:border-slate-700">Wed</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200 dark:border-slate-700">Thu</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200 dark:border-slate-700">Fri</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Sat</th>
+                    </tr>
+                </thead>
+                <tbody id="timetableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Subject Color Legend -->
+    <div id="legendContainer" class="flex flex-wrap gap-2 mt-4"></div>
+</div>
+
+<style>
+@media print {
+    .sidebar, header, footer, form, .btn, nav, #viewTimetableForm { display: none !important; }
+    .lg\:ml-64 { margin-left: 0 !important; }
+    #timetableContainer { display: block !important; }
+    td, th { border: 1px solid #ccc !important; }
+    * { color: #000 !important; background: #fff !important; }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const SUBJECT_COLORS = [
+        { bg: 'rgba(99,102,241,0.12)', text: '#4f46e5', border: '#a5b4fc' },
+        { bg: 'rgba(16,185,129,0.12)', text: '#059669', border: '#6ee7b7' },
+        { bg: 'rgba(139,92,246,0.12)', text: '#7c3aed', border: '#c4b5fd' },
+        { bg: 'rgba(244,63,94,0.12)', text: '#e11d48', border: '#fda4af' },
+        { bg: 'rgba(6,182,212,0.12)', text: '#0891b2', border: '#67e8f9' },
+        { bg: 'rgba(249,115,22,0.12)', text: '#ea580c', border: '#fdba74' },
+        { bg: 'rgba(236,72,153,0.12)', text: '#db2777', border: '#f9a8d4' },
+        { bg: 'rgba(20,184,166,0.12)', text: '#0d9488', border: '#5eead4' },
+    ];
+    let subjectColorMap = {};
+    let colorIdx = 0;
+
+    function getSubjectColor(subject) {
+        if (!subjectColorMap[subject]) {
+            subjectColorMap[subject] = SUBJECT_COLORS[colorIdx % SUBJECT_COLORS.length];
+            colorIdx++;
+        }
+        return subjectColorMap[subject];
+    }
+
+    const schoolSelect = document.getElementById('username');
+    const classSelect = document.getElementById('class_name');
+    const semSelect = document.getElementById('semester');
+    const findBtn = document.getElementById('findBtn');
+
+    async function init() {
+        try {
+            const res = await fetch('/api/schools');
+            const schools = await res.json();
+            schools.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.username;
+                opt.textContent = s.school_name;
+                schoolSelect.appendChild(opt);
+            });
+        } catch(e) { console.error('Error loading schools', e); }
+    }
+    init();
+
+    schoolSelect.addEventListener('change', async () => {
+        const username = schoolSelect.value;
+        classSelect.innerHTML = '<option value="">Choose class...</option>';
+        semSelect.innerHTML = '<option value="">Choose semester...</option>';
+        classSelect.disabled = true; semSelect.disabled = true; findBtn.disabled = true;
+        if (!username) return;
+        try {
+            const res = await fetch(`/api/classes?username=${encodeURIComponent(username)}`);
+            const classes = await res.json();
+            classes.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c; opt.textContent = c;
+                classSelect.appendChild(opt);
+            });
+            classSelect.disabled = false;
+        } catch(e) { alert('Error loading classes'); }
+    });
+
+    classSelect.addEventListener('change', async () => {
+        const username = schoolSelect.value, className = classSelect.value;
+        semSelect.innerHTML = '<option value="">Choose semester...</option>';
+        semSelect.disabled = true; findBtn.disabled = true;
+        if (!className) return;
+        try {
+            const res = await fetch(`/api/semesters?username=${encodeURIComponent(username)}&class_name=${encodeURIComponent(className)}`);
+            const sems = await res.json();
+            sems.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s; opt.textContent = `Semester ${s}`;
+                semSelect.appendChild(opt);
+            });
+            semSelect.disabled = false;
+        } catch(e) { alert('Error loading semesters'); }
+    });
+
+    semSelect.addEventListener('change', () => { findBtn.disabled = !semSelect.value; });
+
+    document.getElementById('viewTimetableForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const className = classSelect.value, semester = semSelect.value, username = schoolSelect.value;
+        findBtn.disabled = true;
+        findBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+        document.getElementById('errorState').classList.add('hidden');
+        document.getElementById('timetableContainer').classList.add('hidden');
+        subjectColorMap = {}; colorIdx = 0;
+
+        try {
+            const res = await fetch(`/get_timetable?class_name=${encodeURIComponent(className)}&semester=${encodeURIComponent(semester)}&username=${encodeURIComponent(username)}`);
+            const data = await res.json();
+
+            if (data.error) {
+                document.getElementById('errorMessage').textContent = data.error;
+                document.getElementById('errorState').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('resultTitle').textContent = `${className} — Semester ${semester}`;
+            const tbody = document.getElementById('timetableBody');
+            tbody.innerHTML = '';
+            const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+            const visualSlots = data.visual_slots;
+            const timetable = data.timetable;
+
+            visualSlots.forEach(slot => {
+                const row = document.createElement('tr');
+                if (slot.type === 'break') {
+                    row.innerHTML = `
+                        <td style="padding:8px 16px; border-right:1px solid #e2e8f0; font-size:11px; font-weight:700; color:#d97706; text-align:center;">${slot.time.substring(0,5)}</td>
+                        <td colspan="6" style="padding:8px; text-align:center; background:rgba(245,158,11,0.05);">
+                            <span style="font-size:11px; font-weight:800; color:#d97706; text-transform:uppercase; letter-spacing:0.1em;">☕ Break Period</span>
+                        </td>`;
+                } else {
+                    let html = `<td style="padding:8px 16px; border-right:2px solid #e2e8f0; font-size:11px; font-weight:600; color:#64748b; white-space:nowrap;">${slot.time.substring(0,5)}</td>`;
+                    days.forEach(day => {
+                        const key = `${day}_${slot.time}`;
+                        const subject = timetable[key] || '';
+                        if (subject) {
+                            const c = getSubjectColor(subject);
+                            html += `<td style="padding:4px; border-right:1px solid #f1f5f9; height:68px; vertical-align:top;">
+                                <div style="height:100%; padding:8px; background:${c.bg}; border:1px solid ${c.border}; border-radius:10px; display:flex; align-items:center; justify-content:center; text-align:center;">
+                                    <span style="font-weight:700; font-size:11px; color:${c.text}; line-height:1.3;">${subject}</span>
+                                </div></td>`;
+                        } else {
+                            html += `<td style="padding:4px; border-right:1px solid #f1f5f9; height:68px; text-align:center; vertical-align:middle; color:#cbd5e1; font-size:10px;">—</td>`;
+                        }
+                    });
+                    row.innerHTML = html;
+                }
+                tbody.appendChild(row);
+            });
+
+            // Legend
+            const legend = document.getElementById('legendContainer');
+            legend.innerHTML = '';
+            Object.entries(subjectColorMap).forEach(([sub, c]) => {
+                const span = document.createElement('span');
+                span.style.cssText = `display:inline-flex;align-items:center;padding:4px 12px;border-radius:8px;font-size:11px;font-weight:700;background:${c.bg};color:${c.text};border:1px solid ${c.border};`;
+                span.textContent = sub;
+                legend.appendChild(span);
+            });
+
+            document.getElementById('timetableContainer').classList.remove('hidden');
+            document.getElementById('timetableContainer').scrollIntoView({ behavior: 'smooth' });
+        } catch(e) {
+            console.error(e);
+            document.getElementById('errorMessage').textContent = 'Error fetching timetable. Please try again.';
+            document.getElementById('errorState').classList.remove('hidden');
+        } finally {
+            findBtn.disabled = false;
+            findBtn.innerHTML = '<i class="fas fa-search"></i> Find My Timetable';
+        }
+    });
+</script>
+{% endblock %}
